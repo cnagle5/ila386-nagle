@@ -1863,8 +1863,30 @@ data_id <- data_id %>%
 ```{r}
 library(lme4)
 library(broom.mixed)
+data_ax %>% glimpse()
 
+# fit a simple model
+glmer(correct ~ scale(proficiency) +
+        (1 | id) + (1 | spreadsheet_base),
+      data = data_ax, family = "binomial") %>%
+  summary()
+# surprisingly singular, need to troubleshoot
 ```
 
 #### ID
+
+```{r}
+data_id <- data_id %>%
+  mutate(
+    tense_contrast = ifelse(tense == "present", -0.5, 0.5)
+  )
+
+glmer(correct ~ scale(proficiency)*task_name + scale(proficiency)*tense_contrast + 
+        (1 + task_name + tense_contrast | id) +
+        (1 | talker_id) +
+        (1 | verb) +
+        (1 | audio),
+      data = data_id, family = "binomial") %>%
+  summary()
+```
 
