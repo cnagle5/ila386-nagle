@@ -1819,3 +1819,52 @@ data_id %>%
   theme_minimal() +
   theme(legend.position = "bottom")
 ```
+
+###  LexTALE
+
+#### Wrangling & Visualization
+
+```{r}
+data_prof <- data_lextale %>%
+  select(
+    id = participant_private_id,
+    order = order_f55i,
+    response, correct, display, component_name,
+    spreadsheet_targetresponse
+  ) %>%
+  filter(component_name == "Click Response") %>%
+  group_by(id) %>%
+  summarize(
+    proficiency = mean(correct)
+  )
+
+data_prof %>%
+  ggplot() +
+  aes(proficiency) +
+  geom_histogram(fill = "white", color = "black") +
+  theme_minimal()
+```
+
+### Combine
+
+```{r}
+# add proficiency to ax data
+data_ax <- data_ax %>%
+  left_join(data_prof, by = "id")
+# add proficiency to id data
+data_id <- data_id %>%
+  left_join(data_prof, by = "id")
+```
+
+###  Models
+
+#### AX
+
+```{r}
+library(lme4)
+library(broom.mixed)
+
+```
+
+#### ID
+
